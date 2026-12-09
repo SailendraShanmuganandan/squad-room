@@ -3,6 +3,7 @@ import type { SerializedError } from '@reduxjs/toolkit';
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
 const FALLBACK = 'Something went wrong. Please try again.';
+const RATE_LIMITED = 'Too many requests. Please wait a moment and retry.';
 
 // Type guard: errors from fetchBaseQuery always have a `status` field.
 const isFetchBaseQueryError = (error: unknown): error is FetchBaseQueryError =>
@@ -31,13 +32,13 @@ export function getErrorMessage(error: unknown): string {
         return 'The request timed out. Please try again.';
       case 'PARSING_ERROR':
         // Server sent non-JSON, e.g. TheSportsDB's "error code: 1015" rate limit.
-        return error.data.includes('1015')
-          ? 'Too many requests. Please wait a moment and retry.'
-          : FALLBACK;
+        return error.data.includes('1015') ? RATE_LIMITED : FALLBACK;
       case 'CUSTOM_ERROR':
         return error.error;
       default:
-        // HTTP error with a numeric status: prefer the server's own message.
+        // 429 = "Too Many Requests" (rate limit sent as a proper HTTP status).
+        if (error.status === 429) return RATE_LIMITED;
+        // Other HTTP errors: prefer the server's own message.
         return messageFromBody(error.data) ?? FALLBACK;
     }
   }

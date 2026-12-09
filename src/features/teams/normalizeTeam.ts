@@ -1,0 +1,29 @@
+// Pure functions that turn raw TheSportsDB records into our clean Team model.
+import type { RawTeam, Team } from './types';
+
+// "" , "   " and null/undefined all become null; real text is trimmed.
+const clean = (value: string | null | undefined): string | null => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+};
+
+export function normalizeTeam(raw: RawTeam): Team {
+  return {
+    id: raw.idTeam,
+    name: raw.strTeam,
+    badge: clean(raw.strBadge),
+    // Many teams (e.g. Sri Lankan) have no banner: use fan art, else null.
+    banner: clean(raw.strBanner) ?? clean(raw.strFanart1),
+    country: clean(raw.strCountry),
+    stadium: clean(raw.strStadium),
+    location: clean(raw.strLocation),
+    formedYear: clean(raw.intFormedYear),
+    league: clean(raw.strLeague),
+    description: clean(raw.strDescriptionEN),
+  };
+}
+
+// The API returns `teams: null` when there are no results: treat as empty list.
+export function normalizeTeams(raw: RawTeam[] | null): Team[] {
+  return raw ? raw.map(normalizeTeam) : [];
+}
