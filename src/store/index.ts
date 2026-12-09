@@ -3,18 +3,28 @@ import { configureStore } from '@reduxjs/toolkit';
 
 import { authApi } from '../features/auth/authApi';
 import authSlice from '../features/auth/authSlice';
+import favouritesSlice from '../features/favourites/favouritesSlice';
+import { startFavouritesPersistence } from '../features/favourites/favouritesStorage';
 import { teamsApi } from '../features/teams/teamsApi';
+import { listenerMiddleware } from './listenerMiddleware';
 
 export const store = configureStore({
   reducer: {
     [authSlice.reducerPath]: authSlice.reducer,
+    [favouritesSlice.reducerPath]: favouritesSlice.reducer,
     [authApi.reducerPath]: authApi.reducer,
     [teamsApi.reducerPath]: teamsApi.reducer,
   },
-  // RTK Query middleware handles caching, refetching and request lifecycles.
+  // Listener middleware goes first (RTK recommendation), then RTK Query's
+  // middleware for caching, refetching and request lifecycles.
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(authApi.middleware, teamsApi.middleware),
+    getDefaultMiddleware()
+      .prepend(listenerMiddleware.middleware)
+      .concat(authApi.middleware, teamsApi.middleware),
 });
+
+// Start side-effect listeners (auto-save favourites).
+startFavouritesPersistence();
 
 // Types inferred from the store, used by typed hooks and thunks.
 export type RootState = ReturnType<typeof store.getState>;

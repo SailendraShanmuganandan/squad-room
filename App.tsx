@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
 import { restoreSession } from './src/features/auth/authThunks';
+import { loadFavourites } from './src/features/favourites/favouritesStorage';
 import { ThemeProvider } from './src/features/theme';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { store } from './src/store';
@@ -14,9 +15,11 @@ import { useAppDispatch } from './src/store/hooks';
 function AppContent() {
   const dispatch = useAppDispatch();
 
-  // Check secure storage for a saved session once, when the app starts.
+  // Once, when the app starts: restore the session (secure storage)
+  // and load saved favourites (AsyncStorage). Both run in parallel.
   useEffect(() => {
     dispatch(restoreSession());
+    dispatch(loadFavourites());
   }, [dispatch]);
 
   return (
