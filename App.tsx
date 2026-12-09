@@ -1,11 +1,16 @@
 // TEMPORARY showcase screen to visually check shared components in Expo Go.
 // Will be replaced by the navigation root in a later step.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
 
+import { selectAuthStatus } from './src/features/auth/authSlice';
+import { restoreSession } from './src/features/auth/authThunks';
 import { ThemeProvider, useTheme } from './src/features/theme';
+import { store } from './src/store';
+import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import {
   Button,
   Card,
@@ -19,6 +24,13 @@ function Showcase() {
   const { colors, spacing, typography } = useTheme();
   const [loading, setLoading] = useState(false);
   const [hidden, setHidden] = useState(true);
+  const dispatch = useAppDispatch();
+  const authStatus = useAppSelector(selectAuthStatus);
+
+  // Check secure storage for a saved session once, when the app starts.
+  useEffect(() => {
+    dispatch(restoreSession());
+  }, [dispatch]);
 
   // Simulates a 1.5s request so the loading spinner can be seen.
   const fakeLoad = () => {
@@ -31,6 +43,9 @@ function Showcase() {
   return (
     <ScreenContainer scroll>
       <View style={[styles.column, { gap: spacing.lg }]}>
+        <Text style={{ ...typography.caption, color: colors.textMuted }}>
+          Session: {authStatus}
+        </Text>
         <Text style={heading}>Buttons</Text>
         <Button title="Primary" icon="check" onPress={fakeLoad} loading={loading} />
         <Button title="Secondary" variant="secondary" onPress={() => undefined} />
@@ -73,11 +88,13 @@ function Showcase() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <Showcase />
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Showcase />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 
