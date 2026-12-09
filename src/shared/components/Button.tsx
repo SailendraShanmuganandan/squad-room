@@ -1,4 +1,4 @@
-// Pressable button with primary/secondary variants and a loading state.
+// Pressable button with primary/secondary/link variants and a loading state.
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -9,7 +9,7 @@ import type { FeatherName } from './types';
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'link';
   loading?: boolean;
   disabled?: boolean;
   icon?: FeatherName;
@@ -38,7 +38,7 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.secondary,
+        styles[variant],
         (pressed || inactive) && styles.dimmed,
       ]}
     >
@@ -69,6 +69,8 @@ const makeStyles = (t: Theme) =>
       borderWidth: 1,
       borderColor: t.colors.primary,
     },
+    // Text-only, but still a full 48dp touch target.
+    link: { backgroundColor: 'transparent' },
     dimmed: { opacity: 0.6 },
     row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
     label: t.typography.label,
