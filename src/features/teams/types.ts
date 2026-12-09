@@ -21,6 +21,29 @@ export type RawTeamsResponse = {
   teams: RawTeam[] | null;
 };
 
+// Raw player fields we read from lookup_all_players.php.
+export type RawPlayer = {
+  idPlayer: string;
+  strPlayer: string;
+  strPosition: string | null;
+  strNationality: string | null;
+  strCutout: string | null;
+  strThumb: string | null;
+};
+
+// `player` is null for many teams (e.g. Lanka Premier League).
+export type RawPlayersResponse = {
+  player: RawPlayer[] | null;
+};
+
+export type Player = {
+  id: string;
+  name: string;
+  position: string | null;
+  nationality: string | null;
+  photo: string | null;
+};
+
 // Clean model: missing values are always null, never "".
 export type Team = {
   id: string;

@@ -3,12 +3,17 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
-import { Button, Card, ScreenContainer, type FeatherName } from '../../../shared/components';
+import {
+  Avatar,
+  Button,
+  Card,
+  ScreenContainer,
+  type FeatherName,
+} from '../../../shared/components';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTheme, type Theme } from '../../theme';
 import { selectUser } from '../authSlice';
 import { logout } from '../authThunks';
-import { Avatar } from '../components/Avatar';
 
 export function ProfileScreen() {
   const theme = useTheme();

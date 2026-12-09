@@ -1,5 +1,5 @@
-// Pure functions that turn raw TheSportsDB records into our clean Team model.
-import type { RawTeam, Team } from './types';
+// Pure functions that turn raw TheSportsDB records into our clean models.
+import type { Player, RawPlayer, RawTeam, Team } from './types';
 
 // "" , "   " and null/undefined all become null; real text is trimmed.
 const clean = (value: string | null | undefined): string | null => {
@@ -26,4 +26,20 @@ export function normalizeTeam(raw: RawTeam): Team {
 // The API returns `teams: null` when there are no results: treat as empty list.
 export function normalizeTeams(raw: RawTeam[] | null): Team[] {
   return raw ? raw.map(normalizeTeam) : [];
+}
+
+export function normalizePlayer(raw: RawPlayer): Player {
+  return {
+    id: raw.idPlayer,
+    name: raw.strPlayer,
+    position: clean(raw.strPosition),
+    nationality: clean(raw.strNationality),
+    // Cutout (transparent PNG) looks best; fall back to the thumbnail.
+    photo: clean(raw.strCutout) ?? clean(raw.strThumb),
+  };
+}
+
+// `player: null` means no squad data: treat as empty list.
+export function normalizePlayers(raw: RawPlayer[] | null): Player[] {
+  return raw ? raw.map(normalizePlayer) : [];
 }

@@ -3,21 +3,22 @@ import { useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
-import { useTheme, type Theme } from '../../theme';
+import { useTheme, type Theme } from '../../features/theme';
 
 type Props = {
-  uri?: string;
+  uri?: string | null;
   size?: number;
+  label?: string; // screen-reader text
 };
 
-export function Avatar({ uri, size = 96 }: Props) {
+export function Avatar({ uri, size = 96, label = 'Profile picture' }: Props) {
   const theme = useTheme();
   const styles = useMemo(() => makeStyles(theme, size), [theme, size]);
   const [failed, setFailed] = useState(false);
 
   if (!uri || failed) {
     return (
-      <View style={styles.circle} accessibilityLabel="Profile picture placeholder">
+      <View style={styles.circle} accessibilityLabel={label}>
         <Feather name="user" size={size / 2} color={theme.colors.textMuted} />
       </View>
     );
@@ -28,7 +29,7 @@ export function Avatar({ uri, size = 96 }: Props) {
       source={{ uri }}
       style={styles.circle}
       onError={() => setFailed(true)}
-      accessibilityLabel="Profile picture"
+      accessibilityLabel={label}
     />
   );
 }

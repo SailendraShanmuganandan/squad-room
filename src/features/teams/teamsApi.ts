@@ -2,8 +2,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { getChip, type ChipQuery, type LeagueChipId } from './leagues';
-import { normalizeTeam, normalizeTeams } from './normalizeTeam';
-import type { RawTeamsResponse, Team } from './types';
+import { normalizePlayers, normalizeTeam, normalizeTeams } from './normalizeTeam';
+import type { Player, RawPlayersResponse, RawTeamsResponse, Team } from './types';
 
 // Builds the search URL for a chip. encodeURIComponent turns "Sri Lanka" into "Sri%20Lanka".
 const searchUrl = (query: ChipQuery): string =>
@@ -34,7 +34,13 @@ export const teamsApi = createApi({
         return first ? normalizeTeam(first) : null;
       },
     }),
+
+    // Raw squad list (may include staff); filterSquad cleans it for display.
+    getPlayersByTeam: build.query<Player[], string>({
+      query: (teamId) => `lookup_all_players.php?id=${encodeURIComponent(teamId)}`,
+      transformResponse: (res: RawPlayersResponse) => normalizePlayers(res.player),
+    }),
   }),
 });
 
-export const { useGetTeamsByChipQuery, useGetTeamByIdQuery } = teamsApi;
+export const { useGetTeamsByChipQuery, useGetTeamByIdQuery, useGetPlayersByTeamQuery } = teamsApi;
