@@ -21,8 +21,15 @@ export function HomeStack() {
         component={HomeScreen}
         options={{ title: user ? `Hi, ${user.firstName}` : 'Home' }}
       />
-      {/* Native stack shows the back button automatically. */}
-      <Stack.Screen name="TeamDetails" component={TeamDetailsScreen} options={{ title: 'Team' }} />
+      {/* getId: each team id is its own screen. Navigating to a DIFFERENT team
+          pushes a new Details screen instead of just swapping params on the
+          current one; the same id goes back to the existing screen. */}
+      <Stack.Screen
+        name="TeamDetails"
+        component={TeamDetailsScreen}
+        options={{ title: 'Team' }}
+        getId={({ params }) => params.teamId}
+      />
     </Stack.Navigator>
   );
 }

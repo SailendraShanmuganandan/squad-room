@@ -23,9 +23,9 @@ export function normalizeTeam(raw: RawTeam): Team {
   };
 }
 
-// The API returns `teams: null` when there are no results: treat as empty list.
-export function normalizeTeams(raw: RawTeam[] | null): Team[] {
-  return raw ? raw.map(normalizeTeam) : [];
+// No results (null) or an error string: treat as an empty list.
+export function normalizeTeams(raw: RawTeam[] | string | null): Team[] {
+  return Array.isArray(raw) ? raw.map(normalizeTeam) : [];
 }
 
 export function normalizePlayer(raw: RawPlayer): Player {
@@ -39,7 +39,7 @@ export function normalizePlayer(raw: RawPlayer): Player {
   };
 }
 
-// `player: null` means no squad data: treat as empty list.
-export function normalizePlayers(raw: RawPlayer[] | null): Player[] {
-  return raw ? raw.map(normalizePlayer) : [];
+// No squad data (null) or an error string: treat as an empty list.
+export function normalizePlayers(raw: RawPlayer[] | string | null): Player[] {
+  return Array.isArray(raw) ? raw.map(normalizePlayer) : [];
 }

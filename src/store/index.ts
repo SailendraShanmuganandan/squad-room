@@ -5,6 +5,7 @@ import { authApi } from '../features/auth/authApi';
 import authSlice from '../features/auth/authSlice';
 import favouritesSlice from '../features/favourites/favouritesSlice';
 import { startFavouritesPersistence } from '../features/favourites/favouritesStorage';
+import deepLinkSlice from '../features/share/deepLinkSlice';
 import { teamsApi } from '../features/teams/teamsApi';
 import { listenerMiddleware } from './listenerMiddleware';
 
@@ -12,6 +13,7 @@ export const store = configureStore({
   reducer: {
     [authSlice.reducerPath]: authSlice.reducer,
     [favouritesSlice.reducerPath]: favouritesSlice.reducer,
+    [deepLinkSlice.reducerPath]: deepLinkSlice.reducer,
     [authApi.reducerPath]: authApi.reducer,
     [teamsApi.reducerPath]: teamsApi.reducer,
   },

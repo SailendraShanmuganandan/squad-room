@@ -2,7 +2,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { getChip, type ChipQuery, type LeagueChipId } from './leagues';
-import { normalizePlayers, normalizeTeam, normalizeTeams } from './normalizeTeam';
+import { normalizePlayers, normalizeTeams } from './normalizeTeam';
 import type { Player, RawPlayersResponse, RawTeamsResponse, Team } from './types';
 
 // Builds the search URL for a chip. encodeURIComponent turns "Sri Lanka" into "Sri%20Lanka".
@@ -26,12 +26,12 @@ export const teamsApi = createApi({
       transformResponse: (res: RawTeamsResponse) => normalizeTeams(res.teams),
     }),
 
-    // Returns null when the ID does not exist.
+    // Returns null when the ID does not exist or is malformed -> "Team not found".
     getTeamById: build.query<Team | null, string>({
       query: (id) => `lookupteam.php?id=${encodeURIComponent(id)}`,
       transformResponse: (res: RawTeamsResponse) => {
-        const first = res.teams?.[0];
-        return first ? normalizeTeam(first) : null;
+        const [first] = normalizeTeams(res.teams);
+        return first ?? null;
       },
     }),
 

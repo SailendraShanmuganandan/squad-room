@@ -3,15 +3,20 @@ import { useMemo } from 'react';
 import { DefaultTheme, NavigationContainer, type Theme as NavTheme } from '@react-navigation/native';
 
 import { selectAuthStatus } from '../features/auth/authSlice';
+import { useDeepLinks } from '../features/share/useDeepLinks';
 import { useTheme } from '../features/theme';
 import { useAppSelector } from '../store/hooks';
 import { AuthStack } from './AuthStack';
 import { MainTabs } from './MainTabs';
+import { navigationRef } from './navigationRef';
 import { SplashScreen } from './SplashScreen';
 
 export function RootNavigator() {
   const status = useAppSelector(selectAuthStatus);
   const { colors, mode } = useTheme();
+  // Deep links are handled here, NOT with NavigationContainer's `linking` prop:
+  // the tree below swaps on auth, so links wait as "pending" until logged in.
+  const { onNavigationReady } = useDeepLinks();
 
   // Map our tokens onto React Navigation's theme so screen backgrounds match.
   const navTheme = useMemo<NavTheme>(
@@ -38,7 +43,7 @@ export function RootNavigator() {
 
   // Swapping the tree on status change means login/logout need no manual navigation.
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme} onReady={onNavigationReady}>
       {status === 'authenticated' ? <MainTabs /> : <AuthStack />}
     </NavigationContainer>
   );

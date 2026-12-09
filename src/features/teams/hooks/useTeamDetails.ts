@@ -8,33 +8,36 @@ export type SquadStatus = 'loading' | 'error' | 'hidden' | 'ready';
 
 export function useTeamDetails(teamId: string) {
   const teamQuery = useGetTeamByIdQuery(teamId);
-  const team = teamQuery.data;
+  // currentData belongs to THIS teamId only. (`data` would keep showing the
+  // previous team while a new id loads.) undefined = not loaded yet,
+  // null = API said "no such team".
+  const team = teamQuery.currentData;
 
   // skip until the team exists: never two requests at once (rate-limit safety),
   // and no squad request at all for an unknown ID.
   const playersQuery = useGetPlayersByTeamQuery(teamId, { skip: !team });
 
-  // Overall screen state, checked in this order.
-  const status = teamQuery.isLoading
-    ? 'loading'
-    : teamQuery.isError
-      ? 'error'
+  const status =
+    team === undefined
+      ? teamQuery.isError
+        ? 'error'
+        : 'loading'
       : team
         ? 'ready'
-        : 'notFound'; // API answered { teams: null }
+        : 'notFound';
 
-  const squad = filterSquad(playersQuery.data ?? []);
-  const squadStatus: SquadStatus = playersQuery.isLoading
-    ? 'loading'
-    : playersQuery.isError
-      ? 'error'
+  const squad = filterSquad(playersQuery.currentData ?? []);
+  const squadStatus: SquadStatus = playersQuery.isError
+    ? 'error'
+    : playersQuery.isFetching && !playersQuery.currentData
+      ? 'loading'
       : squad.length > 0
         ? 'ready'
         : 'hidden';
 
   return {
     status,
-    team,
+    team: team ?? null,
     errorMessage: teamQuery.error ? getErrorMessage(teamQuery.error) : null,
     retry: () => void teamQuery.refetch(),
     squad,
