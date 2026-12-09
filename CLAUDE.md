@@ -42,6 +42,14 @@ A sports team explorer, cricket-first (Sri Lanka / South Asia angle), also footb
 - Rate limited: bursts return Cloudflare `error code: 1015` (plain text, not JSON) — handle as an error state.
 - Image/field coverage varies by league: always treat badge, banner, stadium, description etc. as optional.
 
+## Decisions
+
+- **Home league chips:** Sri Lanka (country search `s=Cricket&c=Sri%20Lanka`), Indian Premier League, Lanka Premier League, Pakistan Super League, Australian Big Bash League, English Premier League.
+- **Banner falls back to badge** when `strBanner` is missing.
+- **Squad section is hidden** when the players list is empty or `null`.
+- **Non-JSON responses:** the API can return a plain-text rate-limit error (`error code: 1015`), so the API layer must read the body as text, try to parse JSON, and turn failures into a typed error.
+- **Theme:** all tokens in `src/features/theme/tokens.ts`; components read them via `useTheme()`. `ThemeProvider` takes a `mode` prop so the dark toggle can be wired in later.
+
 ## Rules
 
 - Feature-based folders: `src/features/{auth,teams,favourites,theme,share}`, plus `src/navigation`, `src/store`, `src/shared`.
