@@ -20,8 +20,10 @@ Built for IN3210 (University of Moratuwa). Index **234184D**: domain **Sports**,
 | Login | Home | Details |
 | :---: | :---: | :---: |
 | ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) |
-| **Favourites** | **Share** | **Dark mode** |
-| ![Favourites](docs/screenshots/favourites.png) | ![Share](docs/screenshots/share.png) | ![Dark mode](docs/screenshots/dark-mode.png) |
+| **Favourites** | **Share** | |
+| ![Favourites](docs/screenshots/favourites.png) | ![Share](docs/screenshots/share.png) | |
+| **Dark mode: Home** | **Dark mode: Profile** | |
+| ![Dark mode: Home](docs/screenshots/dark_mode_2.png) | ![Dark mode: Profile](docs/screenshots/dark_mode_1.png) | |
 
 ## Tech stack
 

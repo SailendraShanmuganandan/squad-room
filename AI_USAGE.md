@@ -26,7 +26,7 @@
 - Reviewed the TheSportsDB test results before building, and chose the league chips (Sri Lanka, IPL, LPL, PSL, Big Bash, Premier League) based on what data was actually available.
 - Wrote the Key decisions section and this document in my own words.
 - Took the screenshots and recorded the demo video. 
-- Set up adb and tested the deep link on my Android phone for the cold start, open app and logged-out cases. (keep only after you do it)
+- Set up adb and tested the deep link on my Android phone for the cold start, open app and logged-out cases.
 
 ## Cases where AI output was corrected
 
@@ -40,7 +40,7 @@ For each case I checked the fix myself; the verification is listed under it.
 ### 2. Opening another team showed the previous team's data
 - **Problem:** If a link opened a different team while Details was already open, React Navigation only updated the params. The screen kept the old team's data (and the "Read more" state) while the new one loaded.
 - **Fix:** `getId` on the TeamDetails route gives each team its own screen, and `useTeamDetails` uses RTK Query's `currentData`, so data from another team is never shown.
-
+- **How I verified:** During development Claude Code checked the stack behaviour with a temporary Jest test, which was deleted afterwards, so no committed test covers this. I checked it manually on my phone: I opened team A, sent a link for team B, saw team B, and pressing Back returned me to team A.
 
 ### 3. Keyboard "Go" key caused a type error in the forms
 - **Problem:** Pressing "Go" on the keyboard passes a React Native event to react-hook-form's `handleSubmit`, which didn't accept it, so the Login screen failed to type-check.
@@ -55,11 +55,11 @@ For each case I checked the fix myself; the verification is listed under it.
 ### 5. Jest could not load the Redux packages
 - **Problem:** `immer` and `react-redux` ship ESM builds that the `jest-expo` preset does not transform, so any test that imported the store failed to load.
 - **Fix:** I added `immer` and `react-redux` to `transformIgnorePatterns` in the Jest config.
-- **How I verified:** Before the change the store test failed to load; after it, the favourites tests that use the real store pass in `npm test`.
+- **How I verified:** The problem showed up when a temporary test that used the real store failed to load. Adding the two packages (in the favourites commit, `1658e28`) fixed it, and that temporary test was deleted afterwards. No committed test imports the store now: the favourites tests call the reducer directly. With the config in place, `npm test` passes (65 tests in 6 suites).
 
 ### 6. The free API returned less data than first assumed
 - **Problem:** The plan assumed full team lists, banners and squads. Testing the free key showed lists capped at 10, no banners for Sri Lankan teams, squads missing for many teams, and a plain-text "1015" response when requests came too fast.
-- **Fix:** All fields except name and badge are optional in the Team model. The banner falls back to a coloured block, the squad section is hidden when empty, squad requests wait until the team has loaded, and the plain-text rate-limit reply shows as a friendly error.
+- **Fix:** In the Team model only `id` and `name` are required; `badge`, `banner`, `country`, `stadium`, `location`, `formedYear`, `league` and `description` are all nullable, and empty strings from the API become `null`. The Details hero shows the banner image, falls back to the fan art image, and only then to a plain coloured block, with the badge always drawn on top. The squad section is hidden when empty, squad requests wait until the team has loaded, and the plain-text rate-limit reply shows as a friendly error.
 - **How I verified:** I tested each endpoint with curl, one request at a time with pauses. On my phone a Sri Lankan team shows no squad section, and turning on airplane mode on an unopened league shows the error state with Retry.
 
 ## How the work was verified
@@ -67,4 +67,4 @@ For each case I checked the fix myself; the verification is listed under it.
 - **TypeScript**: `npx tsc --noEmit` with `strict` mode. No `any` anywhere.
 - **ESLint**: `npm run lint` (Expo config plus `@typescript-eslint/no-explicit-any` as an error).
 - **Jest**: `npm test` runs 6 test suites (65 tests) covering validation, the favourites slice, deep-link parsing, team normalisation, squad filtering and error messages.
-- **Manual testing on a phone** in Expo Go: login and logout, registration, every Home chip, team details, favourites persisting after a restart, sharing a team and opening the link, and the dark mode toggle persisting after a restart.
+- **Manual testing** on a development build on my Android phone (share links come out as `squadroom://team/<id>`): login and logout, registration, every Home chip, team details, favourites persisting after a restart, sharing a team and opening the link, and the dark mode toggle persisting after a restart.
