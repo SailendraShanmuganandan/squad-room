@@ -9,18 +9,23 @@ export type Palette = {
   primary: string;
   onPrimary: string; // text/icon colour drawn on top of primary
   danger: string;
-  border: string;
+  border: string; // decorative outlines (cards, dividers)
+  borderStrong: string; // outlines of interactive controls: needs 3:1 contrast (WCAG)
+  badgeBackdrop: string; // light disc behind team badges so dark logos stay visible
 };
 
+// Contrast checked (WCAG): all text pairs >= 4.5:1, borderStrong >= 3:1.
 export const lightPalette: Palette = {
   background: '#F5F7FA',
   surface: '#FFFFFF',
   text: '#111827',
-  textMuted: '#6B7280',
+  textMuted: '#5F6673',
   primary: '#0B6E4F', // cricket-pitch green
   onPrimary: '#FFFFFF',
   danger: '#C62828',
   border: '#E5E7EB',
+  borderStrong: '#7D8797',
+  badgeBackdrop: '#FFFFFF',
 };
 
 export const darkPalette: Palette = {
@@ -32,6 +37,8 @@ export const darkPalette: Palette = {
   onPrimary: '#0F1115',
   danger: '#EF5350',
   border: '#2D3139',
+  borderStrong: '#6B7280',
+  badgeBackdrop: '#E5E7EB',
 };
 
 // Spacing scale in dp.

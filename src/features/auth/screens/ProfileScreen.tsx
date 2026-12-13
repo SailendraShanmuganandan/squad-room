@@ -12,6 +12,7 @@ import {
 } from '../../../shared/components';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTheme, type Theme } from '../../theme';
+import { DarkModeRow } from '../../theme/components/DarkModeRow';
 import { selectUser } from '../authSlice';
 import { logout } from '../authThunks';
 
@@ -44,7 +45,9 @@ export function ProfileScreen() {
           {infoRow('mail', user?.email ?? '')}
         </Card>
 
-        {/* TODO(dark mode): the Appearance card with the dark mode toggle goes here. */}
+        <Card>
+          <DarkModeRow />
+        </Card>
 
         <Button
           title="Log out"

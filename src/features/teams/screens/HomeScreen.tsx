@@ -47,6 +47,8 @@ export function HomeScreen({ navigation }: HomeScreenProps<'HomeList'>) {
             onRefresh={onRefresh}
             colors={[colors.primary]}
             tintColor={colors.primary}
+            // Android spinner disc is white by default: glaring in dark mode.
+            progressBackgroundColor={colors.surface}
           />
         }
       />

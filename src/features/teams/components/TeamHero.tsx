@@ -25,9 +25,10 @@ export function TeamHero({ banner, badge }: Props) {
         // No banner (common for Sri Lankan teams): plain primary-colour block.
         <View style={[styles.hero, styles.fallback]} />
       )}
-      {/* Negative margin pulls the badge up so half of it sits over the hero. */}
-      <View style={styles.badgeCircle}>
-        <TeamBadge uri={badge} size={BADGE_SIZE - theme.spacing.md} />
+      {/* Negative margin pulls the badge up so half of it sits over the hero.
+          The ring in the page colour separates the badge from the banner. */}
+      <View style={styles.badgeRing}>
+        <TeamBadge uri={badge} size={BADGE_SIZE - theme.spacing.sm} />
       </View>
     </View>
   );
@@ -37,15 +38,13 @@ const makeStyles = (t: Theme) =>
   StyleSheet.create({
     hero: { width: '100%', height: HERO_HEIGHT },
     fallback: { backgroundColor: t.colors.primary },
-    badgeCircle: {
+    badgeRing: {
       width: BADGE_SIZE,
       height: BADGE_SIZE,
       marginTop: -BADGE_SIZE / 2,
       marginLeft: t.spacing.md,
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.surface,
-      borderWidth: 1,
-      borderColor: t.colors.border,
+      backgroundColor: t.colors.background,
       alignItems: 'center',
       justifyContent: 'center',
     },

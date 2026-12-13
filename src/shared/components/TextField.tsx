@@ -33,6 +33,10 @@ export function TextField({
         <TextInput
           style={styles.input}
           placeholderTextColor={theme.colors.textMuted}
+          // Cursor, selection handles and iOS keyboard follow the theme.
+          cursorColor={theme.colors.primary}
+          selectionColor={theme.colors.primary}
+          keyboardAppearance={theme.mode}
           accessibilityLabel={label}
           {...inputProps}
         />
@@ -61,7 +65,7 @@ const makeStyles = (t: Theme) =>
       alignItems: 'center',
       minHeight: t.minTouch,
       borderWidth: 1,
-      borderColor: t.colors.border,
+      borderColor: t.colors.borderStrong, // input outline needs 3:1 contrast
       borderRadius: t.radius.md,
       backgroundColor: t.colors.surface,
       paddingLeft: t.spacing.md,

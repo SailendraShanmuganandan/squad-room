@@ -47,7 +47,7 @@ const makeStyles = (t: Theme) =>
       paddingHorizontal: t.spacing.md,
       borderRadius: t.radius.pill,
       borderWidth: 1,
-      borderColor: t.colors.border,
+      borderColor: t.colors.borderStrong, // unselected chip outline needs 3:1 contrast
       backgroundColor: t.colors.surface,
       justifyContent: 'center',
     },
